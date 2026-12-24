@@ -10,6 +10,7 @@ export const HF_TREE_API_URL = 'https://huggingface.co/api/models/ggerganov/whis
 export const HF_RESOLVE_BASE_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main';
 export const FFMPEG_ZIP_URL = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip';
 export const YTDLP_EXE_URL = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe';
+export const WHISPER_ZIP_URL = 'https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-x64.zip';
 
 /**
  * Fetches available Whisper ggml-*.bin models from Hugging Face JSON API.
@@ -227,4 +228,58 @@ function findFfmpegBinaryInDir(rootDir) {
 export async function downloadYtdlp(destDir, options = {}) {
   const destPath = path.join(destDir, 'yt-dlp.exe');
   return downloadFile(YTDLP_EXE_URL, destPath, options);
+}
+
+/**
+ * Downloads and extracts the whisper.cpp Windows x64 binary zip (b5454).
+ * Uses built-in `tar -xf` first, falling back to PowerShell `Expand-Archive`.
+ * @param {string} destDir
+ * @param {object} [options]
+ * @returns {Promise<string>} Path to extracted whisper-cli.exe (or main.exe)
+ */
+export async function downloadAndExtractWhisper(destDir, options = {}) {
+  const { signal, onProgress, onStatus } = options;
+  if (!fs.existsSync(destDir)) {
+    fs.mkdirSync(destDir, { recursive: true });
+  }
+
+  const zipPath = path.join(destDir, 'whisper-bin-x64.zip');
+  try {
+    if (onStatus) onStatus('Downloading whisper.cpp b5454 (whisper-bin-x64.zip)...');
+    await downloadFile(WHISPER_ZIP_URL, zipPath, { signal, onProgress });
+
+    if (onStatus) onStatus('Extracting whisper.cpp archive...');
+    try {
+      await execFileAsync('tar', ['-xf', zipPath, '-C', destDir], { windowsHide: true });
+    } catch {
+      const escapedZip = zipPath.replace(/'/g, "''");
+      const escapedDest = destDir.replace(/'/g, "''");
+      await execFileAsync(
+        'powershell',
+        ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${escapedZip}' -DestinationPath '${escapedDest}' -Force`],
+        { windowsHide: true }
+      );
+    }
+
+    const found = findWhisperBinaryInDir(destDir);
+    if (!found) {
+      throw new Error('Whisper archive extracted, but whisper-cli.exe could not be located.');
+    }
+    return found;
+  } finally {
+    if (fs.existsSync(zipPath)) {
+      try { fs.unlinkSync(zipPath); } catch {}
+    }
+  }
+}
+
+function findWhisperBinaryInDir(rootDir) {
+  if (!fs.existsSync(rootDir)) return null;
+  const candidates = [
+    path.join(rootDir, 'Release', 'whisper-cli.exe'),
+    path.join(rootDir, 'Release', 'main.exe'),
+    path.join(rootDir, 'whisper-cli.exe'),
+    path.join(rootDir, 'main.exe'),
+  ];
+  return candidates.find(p => fs.existsSync(p)) || null;
 }
