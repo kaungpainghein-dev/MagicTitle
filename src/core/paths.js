@@ -107,6 +107,7 @@ export function resolvePaths(language = 'en') {
 
   // 3. Whisper Binary
   const whisperCandidates = [
+    ...(cfg.whisperPath ? [cfg.whisperPath] : []),
     path.join(PROJECT_ROOT, 'whisper-bin-x64', 'Release', 'whisper-cli.exe'),
     path.join(PROJECT_ROOT, 'whisper-bin-x64', 'Release', 'main.exe'),
     path.join(PROJECT_ROOT, 'whisper-bin-x64', 'whisper-cli.exe'),

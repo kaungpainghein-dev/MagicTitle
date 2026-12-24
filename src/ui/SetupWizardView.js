@@ -14,6 +14,7 @@ import {
   fetchAvailableHfModels,
   downloadFile,
   downloadAndExtractFfmpeg,
+  downloadAndExtractWhisper,
   downloadYtdlp,
   detectBinaryOnPath,
 } from '../core/modelDownloader.js';
@@ -76,11 +77,13 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
   const [outputPath, setOutputPath] = useState(initialCfg.outputPath || getOutputPath());
   const [ffmpegPath, setFfmpegPath] = useState(initialCfg.ffmpegPath || '');
   const [ytdlpPath, setYtdlpPath] = useState(initialCfg.ytdlpPath || '');
+  const [whisperPath, setWhisperPath] = useState(initialCfg.whisperPath || '');
   const [groqApiKey, setGroqApiKey] = useState(initialCfg.groqApiKey || process.env.GROQ_API_KEY || '');
   const [geminiApiKey, setGeminiApiKey] = useState(initialCfg.geminiApiKey || process.env.GEMINI_API_KEY || '');
 
   const [detectedFfmpeg, setDetectedFfmpeg] = useState(null);
   const [detectedYtdlp, setDetectedYtdlp] = useState(null);
+  const [detectedWhisper, setDetectedWhisper] = useState(null);
   const [customPathInput, setCustomPathInput] = useState('');
 
   const [hfModels, setHfModels] = useState([]);
@@ -101,7 +104,9 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
     ffmpegCustom: 'ffmpeg',
     ytdlp: 'ffmpeg',
     ytdlpCustom: 'ytdlp',
-    modelSelect: 'ytdlp',
+    whisper: 'ytdlp',
+    whisperCustom: 'whisper',
+    modelSelect: 'whisper',
     groqKey: 'modelSelect',
     geminiKey: 'groqKey',
   };
@@ -156,6 +161,11 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
       })();
       return () => { active = false; };
     }
+    if (step === 'whisper') {
+      const { whisperBin } = resolvePaths();
+      setDetectedWhisper(whisperBin && fs.existsSync(whisperBin) ? whisperBin : null);
+      return;
+    }
     if (step === 'modelSelect') {
       loadModelsList();
     }
@@ -183,6 +193,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
       outputPath: outputPath.trim(),
       ...(ffmpegPath ? { ffmpegPath } : {}),
       ...(ytdlpPath ? { ytdlpPath } : {}),
+      ...(whisperPath ? { whisperPath } : {}),
       geminiApiKey: finalGemini,
       groqApiKey: finalGroq,
     });
@@ -287,7 +298,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
     }
     if (item.value === 'useDetected') {
       setYtdlpPath(detectedYtdlp);
-      setStep('modelSelect');
+      setStep('whisper');
       return;
     }
     if (item.value === 'custom') {
@@ -296,7 +307,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
       return;
     }
     if (item.value === 'skip') {
-      setStep('modelSelect');
+      setStep('whisper');
       return;
     }
     if (item.value === 'download') {
@@ -313,7 +324,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
           onProgress: p => setDownloadProgress(p),
         });
         setYtdlpPath(binPath);
-        setStep('modelSelect');
+        setStep('whisper');
       } catch (err) {
         setErrorMsg(err.name === 'AbortError' ? 'Download cancelled.' : `yt-dlp download failed: ${err.message}`);
         setStep('ytdlp');
@@ -330,6 +341,62 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
       return;
     }
     setYtdlpPath(target);
+    setErrorMsg('');
+    setStep('whisper');
+  };
+
+  const handleWhisperAction = async (item) => {
+    setErrorMsg('');
+    if (item.value === 'back') {
+      goBack();
+      return;
+    }
+    if (item.value === 'useDetected') {
+      setWhisperPath(detectedWhisper);
+      setStep('modelSelect');
+      return;
+    }
+    if (item.value === 'custom') {
+      setCustomPathInput(whisperPath || '');
+      setStep('whisperCustom');
+      return;
+    }
+    if (item.value === 'skip') {
+      setStep('modelSelect');
+      return;
+    }
+    if (item.value === 'download') {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setDownloadLabel('whisper.cpp b5454 (Windows x64)');
+      setDownloadStatus('Preparing download...');
+      setDownloadProgress({ percent: 0, receivedBytes: 0, totalBytes: 0 });
+      setStep('binaryDownload');
+      try {
+        const destDir = path.join(PROJECT_ROOT, 'whisper-bin-x64');
+        const binPath = await downloadAndExtractWhisper(destDir, {
+          signal: controller.signal,
+          onStatus: msg => setDownloadStatus(msg),
+          onProgress: p => setDownloadProgress(p),
+        });
+        setWhisperPath(binPath);
+        setStep('modelSelect');
+      } catch (err) {
+        setErrorMsg(err.name === 'AbortError' ? 'Download cancelled.' : `Whisper setup failed: ${err.message}`);
+        setStep('whisper');
+      } finally {
+        abortRef.current = null;
+      }
+    }
+  };
+
+  const handleWhisperCustomSubmit = (val) => {
+    const target = val.trim().replace(/^"(.*)"$/, '$1');
+    if (!target || !fs.existsSync(target)) {
+      setErrorMsg(`File not found: ${target}`);
+      return;
+    }
+    setWhisperPath(target);
     setErrorMsg('');
     setStep('modelSelect');
   };
@@ -420,7 +487,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
 
   if (step === 'modelsPath') {
     return renderCard(
-      'First-Time Setup [1/6] — Models Folder',
+      'First-Time Setup [1/7] — Models Folder',
       h(
         Box,
         { flexDirection: 'column' },
@@ -438,7 +505,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
 
   if (step === 'outputPath') {
     return renderCard(
-      'First-Time Setup [2/6] — Default Output / Workspace Folder',
+      'First-Time Setup [2/7] — Default Output / Workspace Folder',
       h(
         Box,
         { flexDirection: 'column' },
@@ -463,7 +530,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
       { key: 'ff_back', label: '← Back', value: 'back' },
     ];
     return renderCard(
-      'First-Time Setup [3/6] — FFmpeg Binary',
+      'First-Time Setup [3/7] — FFmpeg Binary',
       h(
         Box,
         { flexDirection: 'column' },
@@ -479,7 +546,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
 
   if (step === 'ffmpegCustom') {
     return renderCard(
-      'First-Time Setup [3/6] — Custom FFmpeg Path',
+      'First-Time Setup [3/7] — Custom FFmpeg Path',
       h(
         Box,
         { flexDirection: 'column' },
@@ -504,7 +571,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
       { key: 'yt_back', label: '← Back', value: 'back' },
     ];
     return renderCard(
-      'First-Time Setup [4/6] — yt-dlp Binary',
+      'First-Time Setup [4/7] — yt-dlp Binary',
       h(
         Box,
         { flexDirection: 'column' },
@@ -520,7 +587,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
 
   if (step === 'ytdlpCustom') {
     return renderCard(
-      'First-Time Setup [4/6] — Custom yt-dlp Path',
+      'First-Time Setup [4/7] — Custom yt-dlp Path',
       h(
         Box,
         { flexDirection: 'column' },
@@ -530,6 +597,47 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
           { marginTop: 1 },
           h(Text, { color: 'yellowBright' }, 'Path: '),
           h(TextInput, { value: customPathInput, onChange: setCustomPathInput, onSubmit: handleYtdlpCustomSubmit })
+        )
+      ),
+      '[ENTER] Validate & Continue  •  [ESC] Back'
+    );
+  }
+
+  if (step === 'whisper') {
+    const items = [
+      ...(detectedWhisper ? [{ key: 'wh_use', label: `Use detected: ${detectedWhisper}`, value: 'useDetected' }] : []),
+      { key: 'wh_dl', label: 'Download whisper.cpp b5454 automatically (8.5 MB)', value: 'download' },
+      { key: 'wh_custom', label: 'Enter custom whisper-cli.exe path', value: 'custom' },
+      { key: 'wh_skip', label: 'Skip (use Groq Cloud Whisper only)', value: 'skip' },
+      { key: 'wh_back', label: '← Back', value: 'back' },
+    ];
+    return renderCard(
+      'First-Time Setup [5/7] — Whisper Engine (whisper.cpp)',
+      h(
+        Box,
+        { flexDirection: 'column' },
+        h(Text, { color: 'white' }, 'Required for local offline transcription. Skip if using Groq Cloud Whisper.'),
+        detectedWhisper
+          ? h(Text, { color: 'greenBright' }, `✓ Found: ${detectedWhisper}`)
+          : h(Text, { color: 'yellow' }, 'No local whisper-cli.exe detected.'),
+        h(Box, { marginTop: 1 }, h(SelectInput, { items, indicatorComponent: GlowingIndicator, onSelect: handleWhisperAction }))
+      ),
+      '[↑/↓] Navigate  •  [ENTER] Select  •  [ESC] Back'
+    );
+  }
+
+  if (step === 'whisperCustom') {
+    return renderCard(
+      'First-Time Setup [5/7] — Custom Whisper Engine Path',
+      h(
+        Box,
+        { flexDirection: 'column' },
+        h(Text, { color: 'white' }, 'Enter full path to whisper-cli.exe (or main.exe):'),
+        h(
+          Box,
+          { marginTop: 1 },
+          h(Text, { color: 'yellowBright' }, 'Path: '),
+          h(TextInput, { value: customPathInput, onChange: setCustomPathInput, onSubmit: handleWhisperCustomSubmit })
         )
       ),
       '[ENTER] Validate & Continue  •  [ESC] Back'
@@ -564,7 +672,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
   if (step === 'modelSelect') {
     if (hfLoading) {
       return renderCard(
-        'First-Time Setup [5/6] — Whisper Model',
+        'First-Time Setup [6/7] — Whisper Model',
         h(
           Box,
           { flexDirection: 'row' },
@@ -591,7 +699,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
     ];
 
     return renderCard(
-      'First-Time Setup [5/6] — Select Whisper Model to Download',
+      'First-Time Setup [6/7] — Select Whisper Model to Download',
       h(
         Box,
         { flexDirection: 'column' },
@@ -608,7 +716,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
 
   if (step === 'groqKey') {
     return renderCard(
-      `First-Time Setup [6/6] — Groq API Key (${skippedModel ? 'REQUIRED' : 'Optional'})`,
+      `First-Time Setup [7/7] — Groq API Key (${skippedModel ? 'REQUIRED' : 'Optional'})`,
       h(
         Box,
         { flexDirection: 'column' },
@@ -632,7 +740,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
 
   if (step === 'geminiKey') {
     return renderCard(
-      'First-Time Setup [6/6] — Gemini API Key (Optional)',
+      'First-Time Setup [7/7] — Gemini API Key (Optional)',
       h(
         Box,
         { flexDirection: 'column' },
