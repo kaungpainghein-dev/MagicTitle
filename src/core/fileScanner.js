@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import { PROJECT_ROOT } from '../config.js';
+import { getOutputPath } from '../config.js';
 import { generateSafeHash } from './paths.js';
 
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.mkv', '.mov', '.avi', '.webm']);
 
 export function scanDirectoryForVideos(dirPath) {
-  const targetDir = dirPath || path.join(PROJECT_ROOT, 'testContents');
+  const targetDir = dirPath || getOutputPath();
   if (!fs.existsSync(targetDir)) return [];
 
   const files = fs.readdirSync(targetDir);

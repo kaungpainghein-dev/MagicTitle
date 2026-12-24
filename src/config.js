@@ -1,9 +1,13 @@
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { loadUserConfig } from './core/userConfig.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const PROJECT_ROOT = path.resolve(__dirname, '..');
+const dirName = path.basename(__dirname);
+export const PROJECT_ROOT = (dirName === 'src' || dirName === 'dist')
+  ? path.resolve(__dirname, '..')
+  : __dirname;
 
 // Load .env strictly from PROJECT_ROOT
 dotenv.config({ path: path.join(PROJECT_ROOT, '.env') });
@@ -200,4 +204,36 @@ export const CONFIG = {
   },
   batchSize: 45, // Cues per LLM batch
 };
+
+export function getModelsPath() {
+  const cfg = loadUserConfig();
+  return (cfg.modelsPath || process.env.MODELS_PATH || path.join(PROJECT_ROOT, 'models')).trim();
+}
+
+export function getOutputPath() {
+  const cfg = loadUserConfig();
+  return (cfg.outputPath || process.env.OUTPUT_PATH || path.join(PROJECT_ROOT, 'testContents')).trim();
+}
+
+export function applyRuntimeConfig(cfg = loadUserConfig()) {
+  if (cfg.geminiApiKey !== undefined && String(cfg.geminiApiKey).trim()) {
+    const key = String(cfg.geminiApiKey).trim();
+    process.env.GEMINI_API_KEY = key;
+    CONFIG.gemini.apiKey = key;
+  }
+  if (cfg.groqApiKey !== undefined && String(cfg.groqApiKey).trim()) {
+    const key = String(cfg.groqApiKey).trim();
+    process.env.GROQ_API_KEY = key;
+    CONFIG.groq.apiKey = key;
+  }
+  if (cfg.modelsPath) {
+    process.env.MODELS_PATH = String(cfg.modelsPath).trim();
+  }
+  if (cfg.outputPath) {
+    process.env.OUTPUT_PATH = String(cfg.outputPath).trim();
+  }
+}
+
+// Apply saved user config on startup (userConfig values override empty .env entries)
+applyRuntimeConfig();
 

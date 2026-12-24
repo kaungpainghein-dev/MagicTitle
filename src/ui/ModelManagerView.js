@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Box, Text, useInput } from 'ink';
 import SelectInput from 'ink-select-input';
 import { getAvailableModels, isModelActive, getActiveModel, setActiveModel, deactivateModel } from '../core/modelManager.js';
+import { getModelsPath } from '../config.js';
 import { GlowingIndicator, FooterBar } from './GlowingIndicator.js';
 
 function ModelSelectRow({ isSelected = false, label, value }) {
@@ -84,9 +85,9 @@ export function ModelManagerView({ onBack, requiredWarning = false }) {
 
     if (!targetModel.isAvailable) {
       if (targetModel.isCloud) {
-        setStatusMessage('GROQ_API_KEY secret not found in .env file.');
+        setStatusMessage('GROQ_API_KEY not found. Configure it in Setup or .env.');
       } else {
-        setStatusMessage(`Model file "${targetModel.fileName}" not found in models/ folder.`);
+        setStatusMessage(`Model file "${targetModel.fileName}" not found in "${getModelsPath()}".`);
       }
       return;
     }
@@ -116,7 +117,7 @@ export function ModelManagerView({ onBack, requiredWarning = false }) {
       if (m.isActive) badge = ' [ACTIVE]';
       else if (m.isCloud) badge = m.isAvailable ? ' [Cloud API]' : ' [KEY MISSING]';
       else if (m.isAvailable) badge = ` [${m.sizeMb} MB]`;
-      else badge = ' [NOT FOUND IN models/]';
+      else badge = ' [NOT FOUND]';
 
       return {
         key: `mod_${m.id}`,

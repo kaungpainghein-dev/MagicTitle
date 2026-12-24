@@ -59,8 +59,14 @@ export function MainMenu({ onSelect }) {
       hint: 'Toggle active LLM (Google Gemini <-> Groq)',
     },
     {
+      key: 'menu_setup',
+      label: '6. Setup & Configuration',
+      value: 'setup',
+      hint: 'Configure paths, FFmpeg, yt-dlp, models & API keys',
+    },
+    {
       key: 'menu_exit',
-      label: '6. Exit MagicTitle',
+      label: '7. Exit MagicTitle',
       value: 'exit',
       hint: 'Quit application cleanly & unmount memory',
     },

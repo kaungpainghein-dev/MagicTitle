@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { resolvePaths } from './paths.js';
 import { isModelActive, getActiveModel } from './modelManager.js';
-import { PROJECT_ROOT } from '../config.js';
+import { getModelsPath } from '../config.js';
 
 /**
  * Transcribes audio file directly using whisper-cli.exe with active model parameters.
@@ -39,7 +39,7 @@ export function transcribeAudio(wavPath, outputPrefix, optionsOrProgress, onProg
         fullPath: 'Groq Cloud API',
       };
     } else {
-      const modelsDir = path.join(PROJECT_ROOT, 'models');
+      const modelsDir = getModelsPath();
       activeModel = {
         ...activeModel,
         fullPath: activeModel.fileName ? path.join(modelsDir, activeModel.fileName) : null,

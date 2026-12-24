@@ -12,6 +12,7 @@ import { ManualPlannerView } from './ui/ManualPlannerView.js';
 import { SrtViewer } from './ui/SrtViewer.js';
 import { PipelineRunner } from './ui/PipelineRunner.js';
 import { ModelManagerView } from './ui/ModelManagerView.js';
+import { SetupWizardView } from './ui/SetupWizardView.js';
 
 import { extractAudio, burnEnglishSubtitles, burnMyanmarSubtitles, muxSoftSubtitles } from './core/ffmpeg.js';
 import { transcribeAudio } from './core/whisper.js';
@@ -22,12 +23,15 @@ import { readSrtFile, writeSrtFile, sanitizeSrtEntries } from './core/srt.js';
 import { normalizeSrtFromJson } from './core/srtNormalizer.js';
 import { generateSafeHash, resolvePaths } from './core/paths.js';
 import { isModelActive, getActiveModel } from './core/modelManager.js';
-import { CONFIG, MODEL_PROFILES } from './config.js';
+import { loadUserConfig } from './core/userConfig.js';
+import { CONFIG, MODEL_PROFILES, getOutputPath } from './config.js';
 
 let logIdCounter = 0;
 
 export function App() {
-  const [screen, setScreen] = useState('menu');
+  const needsSetup = !loadUserConfig().setupCompleted || process.argv.includes('--setup');
+  const [screen, setScreen] = useState(needsSetup ? 'setup' : 'menu');
+  const [isRerunSetup, setIsRerunSetup] = useState(false);
   const [currentProvider, setCurrentProvider] = useState(CONFIG.defaultService || 'google');
   const [selectedVideoEntry, setSelectedVideoEntry] = useState(null);
   const [activeSrtPath, setActiveSrtPath] = useState(null);
@@ -338,7 +342,7 @@ export function App() {
         type: 'summary',
         outputVideo: shouldRender ? path.basename(finalVideo) : null,
         srtFile: path.basename(activeSrt),
-        location: path.relative(process.cwd(), dir) || './testContents',
+        location: path.relative(process.cwd(), dir) || getOutputPath(),
         cueCount: cues ? cues.length : null,
         duration: `${totalDurationSec}s`,
       });
@@ -505,10 +509,27 @@ export function App() {
                 setScreen('fileManager');
               } else if (opt === 'providerSelect') {
                 setScreen('providerSelect');
+              } else if (opt === 'setup') {
+                setIsRerunSetup(true);
+                setScreen('setup');
               }
             },
           })
         )
+      : null,
+
+    screen === 'setup'
+      ? h(SetupWizardView, {
+          isRerun: isRerunSetup,
+          onComplete: () => {
+            setIsRerunSetup(false);
+            setScreen('menu');
+          },
+          onCancel: () => {
+            setIsRerunSetup(false);
+            setScreen('menu');
+          },
+        })
       : null,
 
     screen === 'modelManager' || screen === 'modelManagerRequired'

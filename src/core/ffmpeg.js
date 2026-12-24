@@ -5,6 +5,7 @@ import { resolvePaths, generateSafeHash } from './paths.js';
 import { writePadaukAssFile } from './fontPatcher.js';
 import { readSrtFile } from './srt.js';
 import { getActiveModel } from './modelManager.js';
+import { getModelsPath } from '../config.js';
 
 function escapeFilterPath(p) {
   // FFmpeg filtergraph escaping: replace \ with / and escape : with \:
@@ -41,8 +42,8 @@ export function extractAudio(videoPath, outWavPath, optionsOrProgress, onProgres
     (isLargeTurbo ? 'highpass=f=80,lowpass=f=7500' : 'highpass=f=80,lowpass=f=7500,dynaudnorm')
   ).trim().replace(/^,+/, '');
 
-  // 2. Resolve bd.rnnn: check resolvePaths first, fall back to PROJECT_ROOT/models
-  const candidateRnn = rnnModelFile || path.join(projectRoot || process.cwd(), 'models', 'bd.rnnn');
+  // 2. Resolve bd.rnnn: check resolvePaths first, fall back to configured modelsPath
+  const candidateRnn = rnnModelFile || path.join(getModelsPath(), 'bd.rnnn');
   const rnnExists = fs.existsSync(candidateRnn);
   const normalizedRnnPath = escapeFilterPath(candidateRnn);
 

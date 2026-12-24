@@ -1,7 +1,7 @@
 import { spawn } from 'child_process';
 import path from 'path';
 import fs from 'fs';
-import { PROJECT_ROOT } from '../config.js';
+import { PROJECT_ROOT, getOutputPath } from '../config.js';
 import { resolvePaths, generateSafeHash } from './paths.js';
 
 /**
@@ -57,7 +57,7 @@ export function validateVideoUrl(rawUrl) {
  * @returns {Promise<object>} Video entry compatible with fileScanner
  */
 export function downloadVideo(url, options = {}) {
-  const { outputDir = path.join(PROJECT_ROOT, 'testContents'), onProgress, onLog } = options;
+  const { outputDir = getOutputPath(), onProgress, onLog } = options;
 
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });

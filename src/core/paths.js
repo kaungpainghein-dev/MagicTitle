@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { PROJECT_ROOT, MODEL_PROFILES } from '../config.js';
+import { PROJECT_ROOT, MODEL_PROFILES, getModelsPath } from '../config.js';
+import { loadUserConfig } from './userConfig.js';
 
 /**
  * Generates an 8-character safe ASCII hexadecimal hash from any input string.
@@ -15,7 +16,7 @@ export function generateSafeHash(input, length = 8) {
 }
 
 export function resolveModelFile(language = 'en') {
-  const modelsDir = path.join(PROJECT_ROOT, 'models');
+  const modelsDir = getModelsPath();
   // Check available models from MODEL_PROFILES
   for (const profile of Object.values(MODEL_PROFILES)) {
     if (!profile?.fileName) continue;
@@ -23,6 +24,14 @@ export function resolveModelFile(language = 'en') {
     if (fs.existsSync(p)) {
       return p;
     }
+  }
+  // Fall back to any ggml-*.bin model in modelsDir (excluding VAD/helper files)
+  if (fs.existsSync(modelsDir)) {
+    try {
+      const files = fs.readdirSync(modelsDir);
+      const match = files.find(f => f.endsWith('.bin') && !f.startsWith('ggml-silero-'));
+      if (match) return path.join(modelsDir, match);
+    } catch {}
   }
   return null;
 }
@@ -33,6 +42,11 @@ export function resolveModelFile(language = 'en') {
  * @returns {string} Path to ffmpeg executable or 'ffmpeg' for PATH fallback.
  */
 export function findFfmpegBinary() {
+  const cfg = loadUserConfig();
+  if (cfg.ffmpegPath && fs.existsSync(cfg.ffmpegPath)) {
+    return cfg.ffmpegPath;
+  }
+
   const ffmpegDir = path.join(PROJECT_ROOT, 'ffmpeg');
 
   if (fs.existsSync(ffmpegDir)) {
@@ -82,7 +96,9 @@ export function resolvePaths(language = 'en') {
   const ffmpegBin = findFfmpegBinary();
 
   // 2. yt-dlp Binary
+  const cfg = loadUserConfig();
   const ytdlpCandidates = [
+    ...(cfg.ytdlpPath ? [cfg.ytdlpPath] : []),
     path.join(PROJECT_ROOT, 'ytdlp', 'yt-dlp.exe'),
     path.join(PROJECT_ROOT, 'ytdlp', 'yt-dlp'),
     path.join(PROJECT_ROOT, 'bin', 'yt-dlp.exe'),
@@ -101,13 +117,17 @@ export function resolvePaths(language = 'en') {
   let modelFile = resolveModelFile(language);
 
   // 4b. Silero VAD Model File
+  const modelsDir = getModelsPath();
   const vadCandidates = [
-    path.join(PROJECT_ROOT, 'models', 'ggml-silero-v6.2.0.bin')
+    path.join(modelsDir, 'ggml-silero-v6.2.0.bin'),
+    path.join(PROJECT_ROOT, 'models', 'ggml-silero-v6.2.0.bin'),
   ];
   let vadModelFile = vadCandidates.find(p => fs.existsSync(p)) || null;
 
   // 4c. RNNoise Denoise Model File (bd.rnnn / somafm.rnnn)
   const rnnCandidates = [
+    path.join(modelsDir, 'bd.rnnn'),
+    path.join(modelsDir, 'somafm.rnnn'),
     path.join(PROJECT_ROOT, 'models', 'bd.rnnn'),
     path.join(PROJECT_ROOT, 'models', 'somafm.rnnn'),
   ];

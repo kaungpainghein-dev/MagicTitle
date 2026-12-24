@@ -6,7 +6,8 @@
     "magictitle": "./bin/magictitle.js"
   },
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "build": "node scripts/build.mjs"
   },
   "keywords": [],
   "author": "",
@@ -25,5 +26,8 @@
     "ink-text-input": "^6.0.0",
     "openai": "^7.28.0",
     "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
