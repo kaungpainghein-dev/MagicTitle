@@ -212,7 +212,7 @@ export function getModelsPath() {
 
 export function getOutputPath() {
   const cfg = loadUserConfig();
-  return (cfg.outputPath || process.env.OUTPUT_PATH || path.join(PROJECT_ROOT, 'testContents')).trim();
+  return (cfg.outputPath || process.env.OUTPUT_PATH || path.join(PROJECT_ROOT, 'videoContents')).trim();
 }
 
 export function applyRuntimeConfig(cfg = loadUserConfig()) {

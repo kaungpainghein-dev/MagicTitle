@@ -24,6 +24,10 @@ temp/
 
 # Large Video test media (keep sample .srt, exclude heavy mp4s)
 testContents/*
+videoContents/
+
+# Build output
+dist/
 
 # Operating System & IDE Artifacts
 .DS_Store
