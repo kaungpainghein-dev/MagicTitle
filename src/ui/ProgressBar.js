@@ -11,8 +11,9 @@ import { Box, Text } from 'ink';
 export function ProgressBar({ percent = 0, width = 30, color = 'cyanBright' }) {
   const h = React.createElement;
   const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
-  const filledChars = Math.round((clamped / 100) * width);
-  const emptyChars = width - filledChars;
+  const barWidth = Math.max(8, Math.min(width, (process.stdout.columns || 80) - 18));
+  const filledChars = Math.round((clamped / 100) * barWidth);
+  const emptyChars = barWidth - filledChars;
 
   const filledStr = '█'.repeat(filledChars);
   const emptyStr = '░'.repeat(emptyChars);

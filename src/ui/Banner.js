@@ -97,8 +97,17 @@ export function StatusBar({ currentProvider }) {
   const provider = currentProvider || CONFIG.defaultService;
   const activeModel = getActiveModel();
   const isActive = isModelActive();
+  const compact = (process.stdout.columns || 100) < 93;
 
   const h = React.createElement;
+
+  const aiLabel = compact ? 'AI: ' : 'AI Provider: ';
+  const aiValue = provider === 'groq'
+    ? (compact ? '⚡ Groq' : '⚡ Groq (Qwen 3.8)')
+    : (compact ? '✦ Gemini' : '✦ Google Gemini (3.5 Flash Lite)');
+  const whisperValue = isActive && activeModel
+    ? (compact ? activeModel.displayName : `● ${activeModel.displayName} [Active]`)
+    : (compact ? 'None' : '○ None (Select Model in Menu)');
 
   return h(
     Box,
@@ -114,20 +123,18 @@ export function StatusBar({ currentProvider }) {
     h(
       Box,
       null,
-      h(Text, { bold: true, color: 'cyan' }, 'AI Provider: '),
+      h(Text, { bold: true, color: 'cyan' }, aiLabel),
       h(
         Text,
         { color: provider === 'groq' ? 'yellowBright' : 'magentaBright', bold: true },
-        provider === 'groq' ? '⚡ Groq (Qwen 3.8)' : '✦ Google Gemini (3.5 Flash Lite)'
+        aiValue
       )
     ),
     h(
       Box,
       null,
       h(Text, { color: 'cyan', bold: true }, 'Whisper: '),
-      isActive && activeModel
-        ? h(Text, { color: 'greenBright', bold: true }, `● ${activeModel.displayName} [Active]`)
-        : h(Text, { color: 'yellow', bold: true }, '○ None (Select Model in Menu)')
+      h(Text, { color: isActive && activeModel ? 'greenBright' : 'yellow', bold: true }, whisperValue)
     )
   );
 }

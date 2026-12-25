@@ -18,13 +18,17 @@ function ModelSelectRow({ isSelected = false, label, value }) {
       { flexDirection: 'row' },
       h(
         Box,
-        { width: 9 },
+        { width: 9, flexShrink: 0 },
         h(Text, { color: tagColor, bold: true }, tag)
       ),
       h(
-        Text,
-        { color: isSelected ? 'cyanBright' : 'white', bold: isSelected },
-        label
+        Box,
+        { flexShrink: 1 },
+        h(
+          Text,
+          { color: isSelected ? 'cyanBright' : 'white', bold: isSelected, wrap: 'truncate-end' },
+          label
+        )
       )
     );
   }
@@ -156,7 +160,7 @@ export function ModelManagerView({ onBack, requiredWarning = false }) {
         { marginBottom: 1, flexDirection: 'column' },
         h(
           Box,
-          { justifyContent: 'space-between' },
+          { justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 2 },
           h(Text, { bold: true, color: 'cyan' }, 'Whisper Preset & Model State Manager:'),
           currentActive
             ? h(Text, { color: 'greenBright', bold: true }, `● Active: ${currentActive.displayName}`)

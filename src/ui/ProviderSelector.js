@@ -10,12 +10,12 @@ export function ProviderSelector({ currentProvider, onSelect, onBack }) {
   const items = [
     {
       key: 'prov_google',
-      label: `Google Gemini (Model: ${CONFIG.gemini.model}) ${currentProvider === 'google' ? '[ACTIVE]' : ''}`,
+      label: `Google Gemini${currentProvider === 'google' ? ' [ACTIVE]' : ''}`,
       value: 'google',
     },
     {
       key: 'prov_groq',
-      label: `Groq Cloud (Model: ${CONFIG.groq.model}) ${currentProvider === 'groq' ? '[ACTIVE]' : ''}`,
+      label: `Groq Cloud${currentProvider === 'groq' ? ' [ACTIVE]' : ''}`,
       value: 'groq',
     },
     {

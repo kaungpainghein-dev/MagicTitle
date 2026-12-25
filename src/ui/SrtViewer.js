@@ -97,11 +97,11 @@ export function SrtViewer({ srtPath, onBack }) {
       // Header with Title & Page Counter
       h(
         Box,
-        { justifyContent: 'space-between', marginBottom: 1 },
+        { justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 2, marginBottom: 1 },
         h(
           Box,
-          null,
-          h(Text, { bold: true, color: 'cyan' }, `Subtitles: ${path.basename(srtPath)} `),
+          { flexShrink: 1 },
+          h(Text, { bold: true, color: 'cyan', wrap: 'truncate-end' }, `Subtitles: ${path.basename(srtPath)} `),
           hasEnCounterpart ? h(Text, { color: 'greenBright', bold: true }, '[Dual EN/MY View]') : null
         ),
         h(Text, { color: 'gray' }, `Page ${page + 1} of ${totalPages} (${cues.length} cues)`)
@@ -146,7 +146,7 @@ export function SrtViewer({ srtPath, onBack }) {
       // Horizontal Inline Action Buttons
       h(
         Box,
-        { flexDirection: 'row', justifyContent: 'flex-start', marginTop: 0, marginBottom: 0 },
+        { flexDirection: 'row', flexWrap: 'wrap', columnGap: 2, justifyContent: 'flex-start', marginTop: 0, marginBottom: 0 },
         actions.map((act, idx) => {
           const isSelected = selectedBtn === idx;
           let labelColor = isSelected ? 'cyanBright' : 'white';

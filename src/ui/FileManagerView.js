@@ -4,55 +4,12 @@ import SelectInput from 'ink-select-input';
 import fs from 'fs';
 import path from 'path';
 import { scanDirectoryForVideos, deleteSubtitleFiles } from '../core/fileScanner.js';
-import { GlowingIndicator, GlowingItem, FooterBar } from './GlowingIndicator.js';
+import { GlowingIndicator, GlowingItem, VideoPickerItem, FooterBar } from './GlowingIndicator.js';
 import { UrlDownloadView } from './UrlDownloadView.js';
 
 function formatFileSize(bytes) {
   if (!bytes || bytes <= 0) return '0 MB';
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-}
-
-function VideoRowItem({ isSelected = false, label, value }) {
-  const h = React.createElement;
-
-  // Handle action buttons (Refresh / Back / Download)
-  if (!value || typeof value !== 'object' || !value.fileName) {
-    return h(
-      Box,
-      { minHeight: 1 },
-      h(Text, { color: isSelected ? 'cyanBright' : 'white', bold: isSelected }, label)
-    );
-  }
-
-  const v = value;
-  const enText = v.hasEnSrt ? '[EN: READY]' : '[EN: --   ]';
-  const myText = v.hasMySrt ? '[MY: READY]' : '[MY: --   ]';
-  const outText = v.hasOutputVideo ? '[SUBTITLED]' : '[RAW VIDEO]';
-
-  return h(
-    Box,
-    { flexDirection: 'row' },
-    h(
-      Box,
-      { width: 44 },
-      h(Text, { color: isSelected ? 'cyanBright' : 'white', bold: isSelected, wrap: 'truncate-end' }, v.fileName)
-    ),
-    h(
-      Box,
-      { width: 16 },
-      h(Text, { color: v.hasEnSrt ? 'greenBright' : 'gray', bold: v.hasEnSrt }, enText)
-    ),
-    h(
-      Box,
-      { width: 16 },
-      h(Text, { color: v.hasMySrt ? 'magentaBright' : 'gray', bold: v.hasMySrt }, myText)
-    ),
-    h(
-      Box,
-      { width: 14 },
-      h(Text, { color: v.hasOutputVideo ? 'cyanBright' : 'gray', bold: v.hasOutputVideo }, outText)
-    )
-  );
 }
 
 export function FileManagerView({ onSelectVideoForWorkflow, onViewSrt, onBack }) {
@@ -105,7 +62,7 @@ export function FileManagerView({ onSelectVideoForWorkflow, onViewSrt, onBack })
     if (selectedVideo.hasEnSrt) {
       actionItems.push({
         key: 'act_view_en',
-        label: `Preview English Subtitles (${selectedVideo.baseName}.srt)`,
+        label: 'Preview English Subtitles',
         value: 'view_en',
       });
     }
@@ -113,7 +70,7 @@ export function FileManagerView({ onSelectVideoForWorkflow, onViewSrt, onBack })
     if (selectedVideo.hasMySrt) {
       actionItems.push({
         key: 'act_view_my',
-        label: `Preview Myanmar Subtitles (${selectedVideo.baseName}_my.srt)`,
+        label: 'Preview Myanmar Subtitles',
         value: 'view_my',
       });
     }
@@ -121,7 +78,7 @@ export function FileManagerView({ onSelectVideoForWorkflow, onViewSrt, onBack })
     if (selectedVideo.hasEnSrt || selectedVideo.hasMySrt) {
       actionItems.push({
         key: 'act_delete',
-        label: `Delete Subtitle Files (.srt / _my.srt)`,
+        label: 'Delete Subtitle Files',
         value: 'delete',
       });
     }
@@ -159,13 +116,15 @@ export function FileManagerView({ onSelectVideoForWorkflow, onViewSrt, onBack })
         Box,
         { flexDirection: 'column', borderStyle: 'round', borderColor: 'cyan', padding: 1 },
         h(Text, { bold: true, color: 'white', marginBottom: 1 }, `Selected Video: ${selectedVideo.fileName}`),
-        h(
-          Box,
-          { marginBottom: 1 },
-          h(Text, { color: selectedVideo.hasEnSrt ? 'greenBright' : 'gray', bold: selectedVideo.hasEnSrt }, selectedVideo.hasEnSrt ? '[EN: READY] ' : '[EN: --   ] '),
-          h(Text, { color: selectedVideo.hasMySrt ? 'magentaBright' : 'gray', bold: selectedVideo.hasMySrt }, selectedVideo.hasMySrt ? '[MY: READY] ' : '[MY: --   ] '),
-          h(Text, { color: selectedVideo.hasOutputVideo ? 'cyanBright' : 'gray', bold: selectedVideo.hasOutputVideo }, selectedVideo.hasOutputVideo ? '[SUBTITLED]' : '[RAW VIDEO]')
-        ),
+        (selectedVideo.hasEnSrt || selectedVideo.hasMySrt || selectedVideo.hasOutputVideo)
+          ? h(
+              Box,
+              { flexDirection: 'row', flexWrap: 'wrap', columnGap: 1, marginBottom: 1 },
+              selectedVideo.hasEnSrt ? h(Text, { color: 'greenBright', bold: true }, '[EN]') : null,
+              selectedVideo.hasMySrt ? h(Text, { color: 'magentaBright', bold: true }, '[MY]') : null,
+              selectedVideo.hasOutputVideo ? h(Text, { color: 'cyanBright', bold: true }, '[SUBTITLED]') : null
+            )
+          : null,
         h(SelectInput, { items: actionItems, indicatorComponent: GlowingIndicator, itemComponent: GlowingItem, onSelect: handleActionSelect })
       ),
       h(FooterBar, { hints: '[↑/↓] Navigate  •  [ENTER] Execute Action  •  [ESC/Back] Video List' })
@@ -237,20 +196,10 @@ export function FileManagerView({ onSelectVideoForWorkflow, onViewSrt, onBack })
       { flexDirection: 'column', borderStyle: 'round', borderColor: 'cyan', padding: 1 },
       h(Text, { bold: true, color: 'cyan', marginBottom: 1 }, 'File Manager & Subtitle Status Dashboard:'),
       message ? h(Text, { color: 'yellowBright', marginBottom: 1 }, message) : null,
-      h(
-        Box,
-        { flexDirection: 'row', marginBottom: 1 },
-        // Offset 2 characters for indicator column
-        h(Box, { width: 2 }, h(Text, null, ' ')),
-        h(Box, { width: 44 }, h(Text, { color: 'gray', bold: true }, 'Video File')),
-        h(Box, { width: 16 }, h(Text, { color: 'greenBright', bold: true }, 'English')),
-        h(Box, { width: 16 }, h(Text, { color: 'magentaBright', bold: true }, 'Myanmar')),
-        h(Box, { width: 14 }, h(Text, { color: 'cyanBright', bold: true }, 'Output Video'))
-      ),
       h(SelectInput, {
         items: listItems,
         indicatorComponent: GlowingIndicator,
-        itemComponent: VideoRowItem,
+        itemComponent: VideoPickerItem,
         onHighlight: item => {
           if (item?.value && typeof item.value === 'object') {
             setHighlightedVideo(item.value);

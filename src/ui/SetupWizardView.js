@@ -62,7 +62,11 @@ function LinearModelList({ items, limit = 12, onSelect }) {
         Box,
         { key: item.key, flexDirection: 'row' },
         h(GlowingIndicator, { isSelected }),
-        h(Text, { color: textColor, bold: isSelected || isInstalled }, item.label)
+        h(
+          Box,
+          { flexShrink: 1 },
+          h(Text, { color: textColor, bold: isSelected || isInstalled, wrap: 'truncate-end' }, item.label)
+        )
       );
     })
   );
@@ -524,9 +528,9 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
   if (step === 'ffmpeg') {
     const items = [
       ...(detectedFfmpeg ? [{ key: 'ff_use', label: `Use detected: ${detectedFfmpeg}`, value: 'useDetected' }] : []),
-      { key: 'ff_dl', label: 'Download FFmpeg automatically (gyan.dev essentials)', value: 'download' },
+      { key: 'ff_dl', label: 'Download FFmpeg automatically', value: 'download' },
       { key: 'ff_custom', label: 'Enter custom ffmpeg.exe path', value: 'custom' },
-      { key: 'ff_skip', label: 'Skip for now (configure later)', value: 'skip' },
+      { key: 'ff_skip', label: 'Skip for now', value: 'skip' },
       { key: 'ff_back', label: '← Back', value: 'back' },
     ];
     return renderCard(
@@ -565,9 +569,9 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
   if (step === 'ytdlp') {
     const items = [
       ...(detectedYtdlp ? [{ key: 'yt_use', label: `Use detected: ${detectedYtdlp}`, value: 'useDetected' }] : []),
-      { key: 'yt_dl', label: 'Download yt-dlp.exe automatically (GitHub Releases)', value: 'download' },
+      { key: 'yt_dl', label: 'Download yt-dlp.exe automatically', value: 'download' },
       { key: 'yt_custom', label: 'Enter custom yt-dlp.exe path', value: 'custom' },
-      { key: 'yt_skip', label: 'Skip (only needed for URL video downloads)', value: 'skip' },
+      { key: 'yt_skip', label: 'Skip', value: 'skip' },
       { key: 'yt_back', label: '← Back', value: 'back' },
     ];
     return renderCard(
@@ -606,9 +610,9 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
   if (step === 'whisper') {
     const items = [
       ...(detectedWhisper ? [{ key: 'wh_use', label: `Use detected: ${detectedWhisper}`, value: 'useDetected' }] : []),
-      { key: 'wh_dl', label: 'Download whisper.cpp b5454 automatically (8.5 MB)', value: 'download' },
+      { key: 'wh_dl', label: 'Download whisper.cpp b5454 automatically', value: 'download' },
       { key: 'wh_custom', label: 'Enter custom whisper-cli.exe path', value: 'custom' },
-      { key: 'wh_skip', label: 'Skip (use Groq Cloud Whisper only)', value: 'skip' },
+      { key: 'wh_skip', label: 'Skip', value: 'skip' },
       { key: 'wh_back', label: '← Back', value: 'back' },
     ];
     return renderCard(
@@ -684,7 +688,7 @@ export function SetupWizardView({ onComplete, onCancel, isRerun = false }) {
     }
 
     const items = [
-      { key: 'mod_none', label: 'None / Skip (use Groq Cloud Whisper instead)', value: 'none' },
+      { key: 'mod_none', label: 'None / Skip', value: 'none' },
       ...(hfError ? [{ key: 'mod_retry', label: '↻ Retry loading models from Hugging Face', value: 'retry' }] : []),
       ...hfModels.map(m => {
         const exists = fs.existsSync(path.join(modelsPath, m.fileName));

@@ -22,7 +22,7 @@ export function ProgressCard({ jobState }) {
       },
       h(
         Box,
-        { justifyContent: 'space-between', marginBottom: 1 },
+        { justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 2, marginBottom: 1 },
         h(Text, { bold: true, color: 'cyan' }, 'Active Pipeline Execution'),
         h(
           Box,

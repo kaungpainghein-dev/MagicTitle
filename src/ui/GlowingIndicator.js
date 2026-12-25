@@ -35,25 +35,22 @@ export function VideoPickerItem({ isSelected = false, label, value }) {
   }
 
   const v = value;
-  const enBadge = v.hasEnSrt ? '[EN: READY]' : '[EN: --   ]';
+  const badges = [];
+  if (v.hasEnSrt) badges.push(h(Text, { key: 'en', color: 'greenBright', bold: true }, '[EN]'));
+  if (v.hasMySrt) badges.push(h(Text, { key: 'my', color: 'magentaBright', bold: true }, '[MY]'));
+  if (v.hasOutputVideo) badges.push(h(Text, { key: 'sub', color: 'cyanBright', bold: true }, '[SUBTITLED]'));
 
   return h(
     Box,
-    { flexDirection: 'row' },
-    h(
-      Box,
-      { width: 52 },
-      h(
-        Text,
-        { color: isSelected ? 'cyanBright' : 'white', bold: isSelected, wrap: 'truncate-end' },
-        v.fileName
-      )
-    ),
+    { flexDirection: 'column', flexShrink: 1 },
     h(
       Text,
-      { color: v.hasEnSrt ? 'greenBright' : 'gray', bold: v.hasEnSrt },
-      enBadge
-    )
+      { color: isSelected ? 'cyanBright' : 'white', bold: isSelected, wrap: 'truncate-end' },
+      v.fileName
+    ),
+    isSelected && badges.length > 0
+      ? h(Box, { flexDirection: 'row', flexWrap: 'wrap', columnGap: 1 }, ...badges)
+      : null
   );
 }
 
