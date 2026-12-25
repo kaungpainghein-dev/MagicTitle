@@ -76,17 +76,17 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
     const items = [
       {
         key: 'wf_en',
-        label: '1. Quick English Subtitles (Transcribe Speech -> English SRT)',
+        label: '1. Quick English Subtitles',
         value: { workflow: 'english', language: 'en' },
       },
       {
         key: 'wf_my',
-        label: '2. English to Burmese Subtitles (Speech -> Translate -> Burmese SRT)',
+        label: '2. English to Burmese Subtitles',
         value: { workflow: 'myanmar', language: 'en' },
       },
       {
         key: 'wf_auto_my',
-        label: '3. Multi-language to Burmese (Auto Detect Speech -> Burmese SRT)',
+        label: '3. Multi-language to Burmese',
         value: { workflow: 'myanmar', language: 'auto' },
       },
       {
@@ -103,13 +103,15 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
         Box,
         { flexDirection: 'column', borderStyle: 'round', borderColor: 'cyan', padding: 1 },
         h(Text, { bold: true, color: 'white', marginBottom: 1 }, `Selected Video: ${video.fileName}`),
-        h(
-          Box,
-          { marginBottom: 1 },
-          h(Text, { color: video.hasEnSrt ? 'greenBright' : 'gray', bold: video.hasEnSrt }, video.hasEnSrt ? '[EN: READY] ' : '[EN: --   ] '),
-          h(Text, { color: video.hasMySrt ? 'magentaBright' : 'gray', bold: video.hasMySrt }, video.hasMySrt ? '[MY: READY] ' : '[MY: --   ] '),
-          h(Text, { color: video.hasPrompt ? 'yellowBright' : 'gray', bold: video.hasPrompt }, video.hasPrompt ? '[PROMPT: READY]' : '[PROMPT: --   ]')
-        ),
+        (video.hasEnSrt || video.hasMySrt || video.hasPrompt)
+          ? h(
+              Box,
+              { flexDirection: 'row', flexWrap: 'wrap', columnGap: 1, marginBottom: 1 },
+              video.hasEnSrt ? h(Text, { color: 'greenBright', bold: true }, '[EN]') : null,
+              video.hasMySrt ? h(Text, { color: 'magentaBright', bold: true }, '[MY]') : null,
+              video.hasPrompt ? h(Text, { color: 'yellowBright', bold: true }, '[PROMPT]') : null
+            )
+          : null,
         h(Text, { color: 'cyan', marginBottom: 1 }, 'Choose Subtitle Workflow:'),
         h(SelectInput, {
           items,
@@ -143,12 +145,12 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
     const items = [
       {
         key: 'reuse_my_opt_yes',
-        label: `Yes, reuse existing Myanmar SRT (${video.baseName}_my.srt) [Skips Whisper & Translation!]`,
+        label: 'Yes, reuse existing Myanmar SRT',
         value: true,
       },
       {
         key: 'reuse_my_opt_no',
-        label: `No, re-translate (or transcribe from scratch)`,
+        label: 'No, re-translate from scratch',
         value: false,
       },
       {
@@ -200,7 +202,7 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
     const items = [
       {
         key: 'reuse_opt_yes',
-        label: `Yes, reuse existing English SRT (${video.baseName}.srt) [Saves 5-10 mins!]`,
+        label: 'Yes, reuse existing English SRT',
         value: true,
       },
       {
@@ -256,12 +258,12 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
     const items = [
       {
         key: 'probe_opt_yes',
-        label: 'Yes, pre-process with tiny.en (Recommended: Harvests keywords & character context)',
+        label: 'Yes, pre-process with tiny.en',
         value: 'probe',
       },
       {
         key: 'probe_opt_no',
-        label: 'No, skip pre-processing and transcribe with clean audio context (No prompt)',
+        label: 'No, skip pre-processing',
         value: 'skip',
       },
     ];
@@ -269,7 +271,7 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
     if (video.hasPrompt) {
       items.push({
         key: 'probe_opt_reuse',
-        label: `Reuse existing saved prompt (${video.baseName}_prompt.txt) [Skips probe pass]`,
+        label: 'Reuse existing saved prompt',
         value: 'reuse',
       });
     }
@@ -335,12 +337,12 @@ export function MagicModeView({ preselectedVideo, onStartJob, onBack }) {
     const items = [
       {
         key: 'burn_opt_soft',
-        label: 'Soft Mux (Fast, embeds selectable subtitle track via mov_text)',
+        label: 'Soft Mux',
         value: false,
       },
       {
         key: 'burn_opt_hard',
-        label: 'Hard Burn (Renders permanent subtitles into video pixels with Padauk & HarfBuzz)',
+        label: 'Hard Burn',
         value: true,
       },
       {

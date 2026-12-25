@@ -91,33 +91,33 @@ export function ManualPlannerView({ preselectedVideo, onStartJob, onBack }) {
     const items = [
       {
         key: 'step_toggle_metadata',
-        label: `${extractMetadata ? '[✓]' : '[ ]'} 0. Extract Metadata Probe with tiny.en (Generates _prompt.txt)`,
+        label: `${extractMetadata ? '[✓]' : '[ ]'} 0. Extract Metadata Probe`,
         value: 'toggle_metadata',
       },
       {
         key: 'step_toggle_extract',
-        label: `${extractAudio ? '[✓]' : '[ ]'} 1. Extract 16kHz Audio (FFmpeg bandpass + dynaudnorm)`,
+        label: `${extractAudio ? '[✓]' : '[ ]'} 1. Extract 16kHz Audio`,
         value: 'toggle_extract',
       },
       {
         key: 'step_toggle_transcribe',
-        label: `${transcribe ? '[✓]' : '[ ]'} 2. Transcribe Audio (Active Whisper Model)`,
+        label: `${transcribe ? '[✓]' : '[ ]'} 2. Transcribe Audio`,
         value: 'toggle_transcribe',
       },
     ];
 
     if (transcribe) {
-      const langLabel = language === 'en' ? 'English (Default)' : 'Dynamic (Auto-Detect)';
+      const langLabel = language === 'en' ? 'English' : 'Auto-Detect';
       items.push({
         key: 'step_cycle_lang',
-        label: `   └─ Speech Language: [ ${langLabel} ] (Click to toggle)`,
+        label: `   └─ Speech Language: [ ${langLabel} ]`,
         value: 'cycle_language',
       });
     }
 
     items.push({
       key: 'step_toggle_translate',
-      label: `${translate ? '[✓]' : '[ ]'} 3. Translate to Myanmar Unicode (AI Cloud SDK)`,
+      label: `${translate ? '[✓]' : '[ ]'} 3. Translate to Myanmar Unicode`,
       value: 'toggle_translate',
     });
 
@@ -132,13 +132,13 @@ export function ManualPlannerView({ preselectedVideo, onStartJob, onBack }) {
       if (!translate) {
         items.push({
           key: 'step_cycle_sub_lang',
-          label: `   ├─ Subtitle Language: [ ${effectiveSubLang === 'myanmar' ? 'Myanmar (_my.srt)' : 'English (.srt)'} ] (Click to toggle)`,
+          label: `   ├─ Subtitle Language: [ ${effectiveSubLang === 'myanmar' ? 'Myanmar' : 'English'} ]`,
           value: 'cycle_sub_lang',
         });
       }
       items.push({
         key: 'step_toggle_burn',
-        label: `   └─ Output Mode: ${burnMode ? `Hard Burn (${effectiveSubLang === 'myanmar' ? 'Padauk + HarfBuzz' : 'FFmpeg libass'})` : 'Soft Mux (mov_text)'}`,
+        label: `   └─ Output Mode: ${burnMode ? 'Hard Burn' : 'Soft Mux'}`,
         value: 'toggle_burn',
       });
     }
@@ -206,10 +206,10 @@ export function ManualPlannerView({ preselectedVideo, onStartJob, onBack }) {
         { flexDirection: 'column', borderStyle: 'round', borderColor: 'cyan', padding: 1 },
         h(
           Box,
-          { marginBottom: 1 },
-          h(Text, { bold: true, color: 'white' }, `Plan Steps for: ${video.fileName} `),
-          h(Text, { color: video.hasEnSrt ? 'greenBright' : 'gray', bold: video.hasEnSrt }, video.hasEnSrt ? '[EN: READY] ' : '[EN: --   ] '),
-          h(Text, { color: video.hasMySrt ? 'magentaBright' : 'gray', bold: video.hasMySrt }, video.hasMySrt ? '[MY: READY]' : '[MY: --   ]')
+          { flexDirection: 'row', flexWrap: 'wrap', columnGap: 1, marginBottom: 1 },
+          h(Text, { bold: true, color: 'white', wrap: 'truncate-end' }, `Plan Steps for: ${video.fileName}`),
+          video.hasEnSrt ? h(Text, { color: 'greenBright', bold: true }, '[EN]') : null,
+          video.hasMySrt ? h(Text, { color: 'magentaBright', bold: true }, '[MY]') : null
         ),
         h(Text, { color: 'gray', marginBottom: 1 }, 'Toggle steps on or off, then choose Start:'),
         h(SelectInput, { items, indicatorComponent: GlowingIndicator, itemComponent: GlowingItem, onSelect: handleSelect })

@@ -27,7 +27,7 @@ export function ResultCard({ result, onDone }) {
       },
       h(
         Box,
-        { justifyContent: 'space-between', marginBottom: 1 },
+        { justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 2, marginBottom: 1 },
         h(
           Text,
           { bold: true, color: result.success ? 'green' : 'red' },
@@ -51,7 +51,7 @@ export function ResultCard({ result, onDone }) {
                   Box,
                   { marginBottom: 0 },
                   h(Text, { color: 'cyan', bold: true }, 'Video Output:  '),
-                  h(Text, { color: 'white' }, result.outputVideo)
+                  h(Box, { flexShrink: 1 }, h(Text, { color: 'white', wrap: 'truncate-end' }, result.outputVideo))
                 )
               : null,
             result.srtFile
@@ -59,7 +59,7 @@ export function ResultCard({ result, onDone }) {
                   Box,
                   { marginBottom: 0 },
                   h(Text, { color: 'magenta', bold: true }, 'Subtitle File: '),
-                  h(Text, { color: 'white' }, result.srtFile)
+                  h(Box, { flexShrink: 1 }, h(Text, { color: 'white', wrap: 'truncate-end' }, result.srtFile))
                 )
               : null
           )

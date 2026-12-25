@@ -28,7 +28,7 @@ import { CONFIG, MODEL_PROFILES, getOutputPath } from './config.js';
 
 let logIdCounter = 0;
 
-export function App() {
+export function App({ resizeTick = 0, onResetScreen }) {
   const needsSetup = !loadUserConfig().setupCompleted || process.argv.includes('--setup');
   const [screen, setScreen] = useState(needsSetup ? 'setup' : 'menu');
   const [isRerunSetup, setIsRerunSetup] = useState(false);
@@ -378,6 +378,8 @@ export function App() {
     }
   };
 
+  const termWidth = Math.max(20, process.stdout.columns || 80);
+
   return h(
     Box,
     { flexDirection: 'column' },
@@ -385,7 +387,7 @@ export function App() {
     // 1. INK STATIC: Renders chronologically into terminal scroll history: Header -> Logs -> Complete!
     h(
       Static,
-      { items: staticItems },
+      { key: resizeTick, items: staticItems, style: { width: termWidth } },
       item => {
         if (item.type === 'job_header') {
           return h(
@@ -430,6 +432,7 @@ export function App() {
               flexDirection: 'column',
               borderStyle: 'round',
               borderColor: 'greenBright',
+              width: termWidth,
               paddingX: 2,
               paddingY: 0,
               marginTop: 1,
@@ -437,7 +440,7 @@ export function App() {
             },
             h(
               Box,
-              { justifyContent: 'space-between', marginBottom: 1 },
+              { justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 2, marginBottom: 1 },
               h(Text, { color: 'greenBright', bold: true }, 'Pipeline Completed Successfully!'),
               h(Text, { color: 'yellowBright', bold: true }, `[Duration: ${item.duration}]`)
             ),
@@ -445,32 +448,32 @@ export function App() {
               ? h(
                   Box,
                   { marginBottom: 0 },
-                  h(Box, { width: 16 }, h(Text, { color: 'cyan', bold: true }, 'Video Output: ')),
-                  h(Text, { color: 'white', wrap: 'truncate-end' }, item.outputVideo)
+                  h(Box, { width: 16, flexShrink: 0 }, h(Text, { color: 'cyan', bold: true }, 'Video Output: ')),
+                  h(Box, { flexShrink: 1 }, h(Text, { color: 'white', wrap: 'truncate-end' }, item.outputVideo))
                 )
               : null,
             item.srtFile
               ? h(
                   Box,
                   { marginBottom: 0 },
-                  h(Box, { width: 16 }, h(Text, { color: 'magentaBright', bold: true }, 'Subtitle File: ')),
-                  h(Text, { color: 'white', wrap: 'truncate-end' }, item.srtFile)
+                  h(Box, { width: 16, flexShrink: 0 }, h(Text, { color: 'magentaBright', bold: true }, 'Subtitle File: ')),
+                  h(Box, { flexShrink: 1 }, h(Text, { color: 'white', wrap: 'truncate-end' }, item.srtFile))
                 )
               : null,
             item.location
               ? h(
                   Box,
                   { marginBottom: 0 },
-                  h(Box, { width: 16 }, h(Text, { color: 'gray', bold: true }, 'Location: ')),
-                  h(Text, { color: 'gray' }, item.location)
+                  h(Box, { width: 16, flexShrink: 0 }, h(Text, { color: 'gray', bold: true }, 'Location: ')),
+                  h(Box, { flexShrink: 1 }, h(Text, { color: 'gray', wrap: 'truncate-end' }, item.location))
                 )
               : null,
             item.cueCount
               ? h(
                   Box,
                   { marginBottom: 0 },
-                  h(Box, { width: 16 }, h(Text, { color: 'cyan', bold: true }, 'Total Cues: ')),
-                  h(Text, { color: 'yellowBright', bold: true }, `${item.cueCount} cues`)
+                  h(Box, { width: 16, flexShrink: 0 }, h(Text, { color: 'cyan', bold: true }, 'Total Cues: ')),
+                  h(Box, { flexShrink: 1 }, h(Text, { color: 'yellowBright', bold: true, wrap: 'truncate-end' }, `${item.cueCount} cues`))
                 )
               : null
           );
@@ -596,9 +599,11 @@ export function App() {
             if (dest === 'exit') {
               process.exit(0);
             }
+            setStaticItems([]);
             setRunningState(null);
             setSelectedVideoEntry(null);
             setScreen(dest === 'fileManager' ? 'fileManager' : 'menu');
+            setTimeout(() => onResetScreen?.(), 0);
           },
         })
       : null

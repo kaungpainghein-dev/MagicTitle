@@ -9,11 +9,25 @@ process.stdout.write('\x1b[2J\x1b[3J\x1b[H');
 // Print branded ASCII banner permanently to terminal stdout once
 printStartupBanner();
 
+// Redraw immediately on terminal resize inside a synchronized update
+let resizeTick = 0;
+const onResize = () => {
+  process.stdout.write('\x1b[?2026h');
+  appInstance.clear();
+  process.stdout.write('\x1b[2J\x1b[3J\x1b[H');
+  printStartupBanner();
+  appInstance.rerender(React.createElement(App, { resizeTick: ++resizeTick, onResetScreen: onResize }));
+  process.stdout.write('\x1b[?2026l');
+};
+
 // Render Ink app in standard scrollable terminal mode
-const appInstance = render(React.createElement(App), {
+const appInstance = render(React.createElement(App, { onResetScreen: onResize }), {
   exitOnCtrlC: true,
 });
+process.stdout.on('resize', onResize);
 
-appInstance.waitUntilExit().catch((err) => {
+appInstance.waitUntilExit().then(() => {
+  process.stdout.off('resize', onResize);
+}).catch((err) => {
   console.error('MagicTitle Error:', err);
 });
