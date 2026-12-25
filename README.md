@@ -10,7 +10,7 @@
   </p>
   <p>
     <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-0D1117?style=flat-square&logo=nodedotjs&logoColor=339933" alt="Node.js" /></a>
-    <a href="https://github.com/ggerganov/whisper.cpp"><img src="https://img.shields.io/badge/whisper.cpp-0D1117?style=flat-square&logo=https://raw.githubusercontent.com/kaungpainghein-dev/MagicTitle/dev/assets/openai.svg&logoColor=00F2FE" alt="Whisper.cpp" /></a>
+    <a href="https://github.com/ggerganov/whisper.cpp"><img src="https://img.shields.io/badge/whisper.cpp-0D1117?style=flat-square&logo=huggingface&logoColor=FFD21E" alt="Whisper.cpp" /></a>
     <a href="https://ffmpeg.org/"><img src="https://img.shields.io/badge/FFmpeg-0D1117?style=flat-square&logo=ffmpeg&logoColor=4FACFE" alt="FFmpeg" /></a>
     <a href="https://github.com/vadimdemedes/ink"><img src="https://img.shields.io/badge/React_Ink-0D1117?style=flat-square&logo=react&logoColor=61DAFB" alt="React Ink" /></a>
     <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Google_Gemini-0D1117?style=flat-square&logo=googlegemini&logoColor=B06AB3" alt="Google Gemini" /></a>
