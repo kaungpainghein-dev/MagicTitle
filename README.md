@@ -1,16 +1,26 @@
-# 🧙‍♂️ MagicTitle 
-Generate high-accuracy subtitles for video using local **whisper.cpp**, cloud **Groq Whisper**, and AI translation (**Google Gemini** & **Groq Cloud**) with flawless Myanmar font shaping (**Padauk** + **HarfBuzz**).
+<div align="center">
+  <img src="./assets/mage-logo.png" width="96" alt="MagicTitle Mage Logo" />
+  <br />
+  <img src="./assets/title-logo.png" width="420" alt="MagicTitle" />
+  <p>
+    Generate high-accuracy subtitles for video using local <strong>whisper.cpp</strong>,
+    cloud <strong>Groq Whisper</strong>, and AI translation
+    (<strong>Google Gemini</strong> &amp; <strong>Groq Cloud</strong>) with flawless
+    Myanmar font shaping (<strong>Padauk</strong> + <strong>HarfBuzz</strong>).
+  </p>
+  <p>
+    <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-0D1117?style=flat-square&logo=nodedotjs&logoColor=339933" alt="Node.js" /></a>
+    <a href="https://github.com/ggerganov/whisper.cpp"><img src="https://img.shields.io/badge/whisper.cpp-0D1117?style=flat-square&logo=openai&logoColor=00F2FE" alt="Whisper.cpp" /></a>
+    <a href="https://ffmpeg.org/"><img src="https://img.shields.io/badge/FFmpeg-0D1117?style=flat-square&logo=ffmpeg&logoColor=4FACFE" alt="FFmpeg" /></a>
+    <a href="https://github.com/vadimdemedes/ink"><img src="https://img.shields.io/badge/React_Ink-0D1117?style=flat-square&logo=react&logoColor=61DAFB" alt="React Ink" /></a>
+    <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Google_Gemini-0D1117?style=flat-square&logo=googlegemini&logoColor=B06AB3" alt="Google Gemini" /></a>
+    <a href="https://groq.com/"><img src="https://img.shields.io/badge/Groq_Cloud-0D1117?style=flat-square&logo=fastapi&logoColor=F55036" alt="Groq Cloud" /></a>
+  </p>
+</div>
 
-<p align="left">
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" /></a>
-  <a href="https://github.com/ggerganov/whisper.cpp"><img src="https://img.shields.io/badge/whisper.cpp-00A67E?style=for-the-badge&logo=openai&logoColor=white" alt="Whisper.cpp" /></a>
-  <a href="https://ffmpeg.org/"><img src="https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white" alt="FFmpeg" /></a>
-  <a href="https://github.com/vadimdemedes/ink"><img src="https://img.shields.io/badge/React_Ink-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React Ink" /></a>
-  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Google_Gemini-8E75C2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" /></a>
-  <a href="https://groq.com/"><img src="https://img.shields.io/badge/Groq_Cloud-F55036?style=for-the-badge&logo=fastapi&logoColor=white" alt="Groq Cloud" /></a>
+<p align="center">
+  <img src="./assets/demo.png" alt="MagicTitle Demo" />
 </p>
-
-![system flow](./assets/demo.png)
 ---
 
 ## 🌟 Overview
