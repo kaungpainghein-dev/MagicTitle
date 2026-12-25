@@ -17,8 +17,8 @@ function MenuItem({ isSelected = false, label, hint }) {
     isSelected && hint
       ? h(
           Box,
-          { marginLeft: 2 },
-          h(Text, { color: 'gray' }, hint)
+          { marginLeft: 2, flexShrink: 1 },
+          h(Text, { color: 'gray', wrap: 'truncate-end' }, hint)
         )
       : null
   );
