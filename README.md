@@ -18,9 +18,27 @@
   </p>
 </div>
 
-<p align="center">
-  <img src="./assets/demo.png" alt="MagicTitle Demo" />
-</p>
+<table align="center">
+  <tr>
+    <td colspan="2" align="center">
+      <img src="./assets/demo.png" alt="MagicTitle Full Width (93+ cols)" width="100%" />
+      <br />
+      <sub><strong>Full</strong> (&ge; 93 cols)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="57%">
+      <img src="./assets/demo-medium.png" alt="MagicTitle Medium Width (56-92 cols)" width="100%" />
+      <br />
+      <sub><strong>Medium</strong> (56–92 cols)</sub>
+    </td>
+    <td align="center" width="43%">
+      <img src="./assets/demo-small.png" alt="MagicTitle Small Width (<56 cols)" width="100%" />
+      <br />
+      <sub><strong>Small</strong> (&lt; 56 cols)</sub>
+    </td>
+  </tr>
+</table>
 ---
 
 ## 🌟 Overview
