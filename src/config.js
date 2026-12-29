@@ -18,9 +18,9 @@ export const MODEL_PROFILES = {
     displayName: 'Groq Cloud (Whisper Large v3 Turbo)',
     isCloud: true,
     modelName: 'whisper-large-v3-turbo',
-    temperature: 0.2,
+    temperature: 0.0,
 
-    audioFilter: 'agate=threshold=0.03:attack=20:release=250',
+    audioFilter: 'highpass=f=70,lowpass=f=7500,alimiter=limit=-3dB:attack=5:release=50:asc=1,dynaudnorm=f=70:g=5:m=3:p=0.95:b=1:s=0',
 
     maxChunkSizeBytes: 19 * 1024 * 1024, // 19 MB strict ceiling
     chunkDurationSec: 500, // 500s (~16 MB per chunk)
@@ -33,7 +33,29 @@ export const MODEL_PROFILES = {
     maxCueDurationMs: 7000,
     maxCharsPerLine: 42,
     
-	description: 'Ultra-fast Groq Cloud API with large-v3-turbo, battle-tested audio leveling & full-sentence normalizer',
+    description: 'Ultra-fast Groq Cloud API with large-v3-turbo, battle-tested audio leveling & full-sentence normalizer',
+  },
+  'groq-cloud-v3': {
+    id: 'groq-cloud-v3',
+    displayName: 'Groq Cloud (Whisper Large v3)',
+    isCloud: true,
+    modelName: 'whisper-large-v3',
+    temperature: 0.0,
+
+    audioFilter: 'highpass=f=70,lowpass=f=7500,alimiter=limit=-3dB:attack=5:release=50:asc=1,dynaudnorm=f=70:g=5:m=3:p=0.95:b=1:s=0',
+
+    maxChunkSizeBytes: 19 * 1024 * 1024, // 19 MB strict ceiling
+    chunkDurationSec: 500, // 500s (~16 MB per chunk)
+    interChunkDelayMs: 600, // Polite pause between chunks to respect 20 RPM
+    maxRetries: 3,
+    useJsonOutput: true,
+
+    maxSilenceGapMs: 500,
+    minCueDurationMs: 1200,
+    maxCueDurationMs: 7000,
+    maxCharsPerLine: 42,
+
+    description: 'Full 32-layer Groq Cloud Whisper Large v3 for complex/noisy audio & music',
   },
   'large-turbo-q5': {
     id: 'large-turbo-q5',

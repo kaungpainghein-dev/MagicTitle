@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
-import { findFfmpegBinary } from './paths.js';
+import { findFfmpegBinary, resolvePaths } from './paths.js';
+import { getConfigFilePath } from './userConfig.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -10,6 +11,8 @@ export const HF_TREE_API_URL = 'https://huggingface.co/api/models/ggerganov/whis
 export const HF_RESOLVE_BASE_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main';
 export const FFMPEG_ZIP_URL = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip';
 export const YTDLP_EXE_URL = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe';
+export const YTDLP_LATEST_URL = 'https://github.com/yt-dlp/yt-dlp/releases/latest';
+const YTDLP_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 export const WHISPER_ZIP_URL = 'https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-x64.zip';
 
 /**
@@ -228,6 +231,84 @@ function findFfmpegBinaryInDir(rootDir) {
 export async function downloadYtdlp(destDir, options = {}) {
   const destPath = path.join(destDir, 'yt-dlp.exe');
   return downloadFile(YTDLP_EXE_URL, destPath, options);
+}
+
+export function getYtdlpCachePath() {
+  return path.join(path.dirname(getConfigFilePath()), 'ytdlp-update-cache.json');
+}
+
+export function parseYtdlpTagFromLocation(location) {
+  if (!location || typeof location !== 'string') return null;
+  const match = location.match(/\/releases\/tag\/([^/?#]+)/i);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function readYtdlpCache(cachePath = getYtdlpCachePath(), now = Date.now()) {
+  if (!fs.existsSync(cachePath)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf-8'));
+    if (
+      parsed &&
+      typeof parsed.latestVersion === 'string' &&
+      parsed.latestVersion &&
+      typeof parsed.checkedAt === 'number' &&
+      now >= parsed.checkedAt &&
+      now - parsed.checkedAt < YTDLP_CACHE_TTL_MS
+    ) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Checks whether a newer yt-dlp release exists using a 12h local cache and a HEAD redirect.
+ * Fails open (updateAvailable: false) if offline, timed out, or yt-dlp --version fails.
+ * @param {object} [options]
+ * @returns {Promise<{ updateAvailable: boolean, currentVersion: string|null, latestVersion: string|null }>}
+ */
+export async function checkYtdlpUpdate(options = {}) {
+  const { ytdlpBin = resolvePaths().ytdlpBin, cachePath = getYtdlpCachePath(), now = Date.now() } = options;
+
+  let currentVersion = null;
+  try {
+    const { stdout } = await execFileAsync(ytdlpBin, ['--version'], { windowsHide: true, timeout: 5000 });
+    currentVersion = stdout.trim() || null;
+  } catch {
+    return { updateAvailable: false, currentVersion: null, latestVersion: null };
+  }
+  if (!currentVersion) {
+    return { updateAvailable: false, currentVersion: null, latestVersion: null };
+  }
+
+  let latestVersion = readYtdlpCache(cachePath, now)?.latestVersion || null;
+  if (!latestVersion) {
+    try {
+      const res = await fetch(YTDLP_LATEST_URL, {
+        method: 'HEAD',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5000),
+      });
+      latestVersion = parseYtdlpTagFromLocation(res.headers.get('location'));
+      if (latestVersion) {
+        const dir = path.dirname(cachePath);
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(cachePath, JSON.stringify({ latestVersion, checkedAt: now }, null, 2), 'utf-8');
+      }
+    } catch {
+      return { updateAvailable: false, currentVersion, latestVersion: null };
+    }
+  }
+
+  if (!latestVersion) {
+    return { updateAvailable: false, currentVersion, latestVersion: null };
+  }
+
+  return {
+    updateAvailable: currentVersion !== latestVersion,
+    currentVersion,
+    latestVersion,
+  };
 }
 
 /**

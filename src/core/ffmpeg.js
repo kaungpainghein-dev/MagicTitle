@@ -109,6 +109,9 @@ export function burnMyanmarSubtitles(videoPath, srtPath, outVideoPath, onProgres
       '-y',
       '-i', videoPath,
       '-vf', filterString,
+      '-c:v', 'libx264',
+      '-crf', '28',
+      '-preset', 'fast',
       '-c:a', 'copy',
       outVideoPath,
     ];
@@ -161,6 +164,9 @@ export function burnEnglishSubtitles(videoPath, srtPath, outVideoPath, onProgres
       '-y',
       '-i', videoPath,
       '-vf', `subtitles='${escapedSrt}'`,
+      '-c:v', 'libx264',
+      '-crf', '28',
+      '-preset', 'fast',
       '-c:a', 'copy',
       outVideoPath,
     ];

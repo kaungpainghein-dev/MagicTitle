@@ -12,6 +12,7 @@ ffmpeg/*
 !ffmpeg/.gitkeep
 ffmpeg-8.1-essentials_build/
 whisper-bin-x64/
+ytdlp/
 installers/
 
 # GGML Whisper Models (Binaries)

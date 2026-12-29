@@ -87,7 +87,7 @@ export function downloadVideo(url, options = {}) {
       '--no-playlist',
       '--newline',
       '--no-mtime',
-      '--extractor-args', 'youtube:player_client=android,ios',
+      '--js-runtimes', `node:${process.execPath}`,
       '--retries', '3',
       '--fragment-retries', '3',
       '--ffmpeg-location', ffmpegDir,
