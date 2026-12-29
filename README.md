@@ -54,10 +54,10 @@
 
 ### 🎙️ 1. High-Accuracy Speech Recognition (Local & Cloud)
 - **Local Transcriber (`small.en` + `tiny.en`)**: Fast, cost-free local transcription running directly on CPU via **whisper.cpp** with zero cloud costs or data leaks.
-- **⚡ Cloud Transcriber (Groq Cloud `whisper-large-v3-turbo`)**: Ultra-fast cloud transcription powered by Groq LPU inference. Handles long movies through automatic timeline-accurate audio chunking (≤19MB per chunk) with strict 20 RPM rate limit protection and zero local CPU load.
+- **⚡ Cloud Transcriber (Groq Cloud `whisper-large-v3-turbo` & `whisper-large-v3`)**: Ultra-fast cloud transcription powered by Groq LPU inference (both fast turbo and full 32-layer models selectable under `[Cloud]`). Handles long movies through automatic timeline-accurate audio chunking (≤19MB per chunk) with strict 20 RPM rate limit protection and zero local CPU load.
 - **Dynamic Vocabulary Harvesting**: Optional fast probe pass with `tiny.en` to extract proper nouns, character names, and domain terms for maximum spelling precision.
 - **Full Prompt Flexibility**: Choose to **reuse an existing prompt**, **re-run a fresh probe**, or **skip entirely** (automatically routes clean unconditioned audio context to the cloud model to eliminate intro hallucinations).
-- **Tailored Audio Filters**: Battle-tested leveling (`dynaudnorm`) for local models, and transparent acoustic noise gating (`agate`) for the cloud model.
+- **Tailored Audio Filters**: Battle-tested bandpass/leveling (`highpass`/`lowpass`/`alimiter`/`dynaudnorm`) shared across `small-en`, `groq-cloud-turbo`, and `groq-cloud-v3` with `temperature: 0.0` on cloud profiles.
 - *(Note: Multi-language speech recognition is currently experimental / in progress)*.
 
 ### 🌐 2. Spoken Myanmar Unicode Translation (Gemini & Groq)
@@ -69,7 +69,7 @@
 
 ### 🎨 3. Flawless Myanmar Font Shaping & Video Burn-in
 - **Padauk & HarfBuzz Integration**: Eliminates standard FFmpeg Burmese rendering bugs (stacked consonants, medial consonants, diacritics / အက္ခရာဆင့်, ယပင့်, ရရွတ်, ဝဆွဲ, ဟထိုး) by dynamically converting SRT to Advanced SubStation Alpha (`.ass`) with `shaping=complex` and embedded `Padauk` font definitions.
-- **Hard Burn Mode**: Permanently burns styled subtitles into video pixels (`libass`).
+- **Hard Burn Mode**: Permanently burns styled subtitles into video pixels (`libass`) using standard H.264 output (`-c:v libx264 -crf 28 -preset fast`, `-c:a copy`).
 - **Soft Mux Mode**: Rapidly muxes selectable subtitle tracks (`mov_text`) into video containers without re-encoding.
 
 ### 🖥️ 4. Beautiful Interactive Terminal UI (Ink + React)
@@ -138,7 +138,7 @@ Subtitle Maker/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
+- **Node.js**: v22.0.0 or higher
 - **Operating System**: Windows 10/11 (x64)
 
 ### 1. Installation
@@ -212,8 +212,10 @@ The pipeline uses FFmpeg for audio demuxing, multi-stage filtering, and video bu
 
 #### D. Setup yt-dlp (`ytdlp/`)
 To download YouTube or remote videos directly from the CLI:
-- Download `yt-dlp.exe` from [yt-dlp GitHub Releases](https://github.com/yt-dlp/yt-dlp/releases).
-- Place `yt-dlp.exe` inside the `ytdlp/` directory.
+- Download `yt-dlp.exe` from [yt-dlp GitHub Releases](https://github.com/yt-dlp/yt-dlp/releases) (or use the first-time Setup Wizard).
+- Place `yt-dlp.exe` inside the `ytdlp/` directory (`ytdlp/` is git-ignored).
+- **Built-in update check:** Before each URL download, MagicTitle checks for a newer `yt-dlp` release using a 12-hour local cache (`%APPDATA%\magictitle\ytdlp-update-cache.json`) and a lightweight `HEAD` redirect request against GitHub Releases (no REST API quota used). If a newer version exists, it prompts **Update yt-dlp & Download** or **Skip & Download anyway** on every attempt until updated, and silently skips if offline.
+- **YouTube JS runtime:** URL downloads pass `--js-runtimes node` automatically so YouTube challenge solving works without forcing legacy `android,ios` player clients.
 
 ---
 
@@ -255,7 +257,7 @@ npm start
 ```
 
 ### Workflow Options in Magic Mode:
-1. **Target Video**: Select a video from `testContents/`.
+1. **Target Video**: Select a video from your configured output folder (default: `videoContents/`).
 2. **Workflow**: Choose **Quick English Subtitles** or **English to Burmese Subtitles**.
 3. **Smart Reuse & Prompt Options**:
    - If an `.srt` exists, choose to reuse it directly or re-transcribe.

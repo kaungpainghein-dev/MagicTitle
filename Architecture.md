@@ -32,8 +32,8 @@ The reason why the main model relies on ffmpeg audio filter instead of neural mo
 
 
 ## 3. Dynamic Prompting: Mechanics & Trade-Offs
-The pipline itself is designed with configurable model profiles which is just a json format of whisper.cpp command line args.Meaning you can just use the large-v3-turbo.en model or any model your machine can handle fastly.
->**Note** : If you use large-v3-turbo.en model, you will get the most accurate result and may need some config tuning to get the best result for your desired output.
+The pipline itself is designed with configurable model profiles which is just a json format of whisper.cpp command line args.Meaning you can just use the `large-v3-turbo` model or any model your machine can handle fastly.
+>**Note** : If you use the `large-v3-turbo` model, you will get the most accurate result and may need some config tuning to get the best result for your desired output.
 
 ### How Dynamic Context Is Extracted from `tiny.en`
 1. **Probe Transcription**: `tiny.en` produces a rough draft transcript.
@@ -112,9 +112,9 @@ These are the tested results with the current configs and the generated srt file
 
 [Test 1 : Generated subtitles from Heavy fight sence ( greenlatern,superman,batman)](./testContents/Superman%20vs%20Batman%20&%20Green%20Lantern%20｜%20Justice%20League：%20War_sNzqnktKaPg.srt)
 
-[Test 2 : Green Lantern and Batman talking in the tunnel](./testContents/yt-video.srt.srt)
+[Test 2 : Green Lantern and Batman talking in the tunnel](./testContents/yt-video.srt)
 
-[Test 3 : Reel with hight vocal](./testContents/test-reel.srtsrt)
+[Test 3 : Reel with hight vocal](./testContents/test-reel.srt)
 
 [Test 4 : Normal conversation](./testContents/Batman%20&%20Wonder%20Woman%20being%20in%20love%20for%205%20minutes%20and%2033%20seconds_mbwFuZXvN34.srt)
 

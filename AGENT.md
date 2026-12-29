@@ -79,3 +79,13 @@ The canonical configuration in `src/config.js` for `small-en`:
 4. **Silence Gap Driven Sentence Boundaries**:
    - A period alone does not split an utterance if the silence gap between words is negligible (< 350ms, e.g. rapid speech like `"No. No"`).
    - A sentence cut occurs when terminal punctuation (`.`, `!`, `?`) coincides with an acoustic silence gap before the next spoken word.
+
+---
+
+## 5. Runtime Invariants (Recent Fixes — Do Not Revert)
+
+- **YouTube downloads (`src/core/downloader.js`)**: Keep `--js-runtimes node:${process.execPath}`. Do not revert to `--extractor-args "youtube:player_client=android,ios"`, which fails under YouTube SABR-only streaming.
+- **Hard-burn encoding (`src/core/ffmpeg.js`)**: Keep `-c:v libx264 -crf 28 -preset fast -c:a copy` on both `burnMyanmarSubtitles` and `burnEnglishSubtitles` to avoid default `-crf 23 -preset medium` bloating AV1 inputs ~2.6×.
+- **Groq Cloud profiles (`src/config.js`)**: Keep `temperature: 0.0` and the shared bandpass/leveling `audioFilter` on both `groq-cloud-turbo` (`whisper-large-v3-turbo`) and `groq-cloud-v3` (`whisper-large-v3`). Do not re-introduce `agate`.
+- **`yt-dlp` update check (`src/core/modelDownloader.js`, `src/ui/UrlDownloadView.js`)**: Keep the 12-hour cached `HEAD` redirect check against GitHub Releases (stored in `%APPDATA%\magictitle\ytdlp-update-cache.json`). Fail open when offline, do not switch to the rate-limited GitHub REST API, and prompt before downloading until updated.
+- **Binary tracking (`.gitignore`)**: Keep `ytdlp/` ignored; never commit `ytdlp/yt-dlp.exe`.
